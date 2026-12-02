@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+telegram-bot/data/
+*.log

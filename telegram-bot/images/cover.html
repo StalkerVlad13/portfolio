@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Обложка — бот</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0b2439; }
+  #canvas {
+    position: absolute; top: 0; left: 0; width: 1200px; height: 748px;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: radial-gradient(1200px 700px at 88% -10%, #2f6fa8 0%, #12395c 45%, #0b2439 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    padding: 0 66px;
+    overflow: hidden;
+  }
+  .left { flex: 1 1 auto; min-width: 0; }
+  .right { flex: 0 0 38%; display: flex; justify-content: flex-end; }
+  .kicker {
+    display: inline-block; font-size: 13px; letter-spacing: .18em; text-transform: uppercase;
+    color: #8fc4ef; border: 1px solid rgba(143,196,239,.45); border-radius: 999px;
+    padding: 7px 16px; margin-bottom: 24px;
+  }
+  h1 { font-size: 66px; line-height: 1.05; font-weight: 700; letter-spacing: -1px; }
+  h1 em { font-style: normal; color: #6fc3ff; }
+  p.sub { margin-top: 22px; font-size: 22px; line-height: 1.45; color: #c9dcec; max-width: 34em; }
+  .chips { margin-top: 32px; display: flex; gap: 11px; flex-wrap: wrap; }
+  .chip {
+    font-size: 15px; color: #dceaf7; background: rgba(255,255,255,.09);
+    border: 1px solid rgba(255,255,255,.14); border-radius: 8px; padding: 8px 15px;
+  }
+  .phone {
+    width: 100%; max-width: 380px; background: #eef2f7; border-radius: 22px; padding: 12px;
+    box-shadow: 0 30px 70px rgba(0,0,0,.45); transform: rotate(1.2deg);
+  }
+  .chat { background: #dfe8f2; border-radius: 14px; padding: 14px 12px; display: flex; flex-direction: column; gap: 9px; }
+  .msg { max-width: 84%; padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.35; color: #12202f; }
+  .bot { background: #fff; border-bottom-left-radius: 4px; align-self: flex-start; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .me { background: #d7f0c2; border-bottom-right-radius: 4px; align-self: flex-end; }
+  .btn { background: #2f7fc4; color: #fff; text-align: center; border-radius: 8px; padding: 9px; font-size: 13px; }
+  .ok { color: #1f9d55; font-weight: 600; }
+</style>
+</head>
+<body>
+<div id="canvas">
+  <div class="left">
+    <div class="kicker">Telegram-боты</div>
+    <h1>Бот для заявок<br>за <em>3 дня</em></h1>
+    <p class="sub">Клиент отвечает на три вопроса — заявка сразу приходит вам в Telegram и сохраняется в базу.</p>
+    <div class="chips">
+      <div class="chip">aiogram 3</div>
+      <div class="chip">Проверка данных</div>
+      <div class="chip">База заявок</div>
+      <div class="chip">Уведомления</div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="phone">
+      <div class="chat">
+        <div class="msg bot">Здравствуйте! Оставьте заявку — задам 3 вопроса.</div>
+        <div class="msg btn">Оставить заявку</div>
+        <div class="msg me">Иван Петров</div>
+        <div class="msg bot">Шаг 2 из 3. Телефон для связи?</div>
+        <div class="msg me">+7 999 123-45-67</div>
+        <div class="msg bot">Шаг 3 из 3. Коротко о задаче?</div>
+        <div class="msg me">Нужен парсер цен</div>
+        <div class="msg bot"><span class="ok">Заявка №7 принята</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
