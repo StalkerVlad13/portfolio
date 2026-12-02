@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Владислав Блинов — парсинг данных и Telegram-боты</title>
+<meta name="description" content="Парсеры сайтов в Excel/CSV и Telegram-боты для приёма заявок. Python, aiogram, проверка данных перед сдачей.">
+<meta property="og:title" content="Владислав Блинов — парсинг данных и Telegram-боты">
+<meta property="og:description" content="Собираю данные с сайтов в таблицы и делаю ботов для заявок. Python, Excel, aiogram.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2312395c'/><text x='50' y='68' font-size='52' font-family='Arial' font-weight='bold' fill='%236fc3ff' text-anchor='middle'>ВБ</text></svg>">
+<style>
+  :root {
+    --navy: #0b2439;
+    --navy-2: #12395c;
+    --accent: #2f8fd8;
+    --accent-2: #6fc3ff;
+    --text: #16232f;
+    --muted: #5b6b7c;
+    --line: #e3e9f0;
+    --bg: #f6f8fb;
+    --white: #fff;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", Roboto, -apple-system, Arial, sans-serif;
+    color: var(--text);
+    background: var(--white);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; display: block; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { width: min(1100px, 92vw); margin: 0 auto; }
+
+  header.top {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(255,255,255,.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { font-weight: 700; letter-spacing: -.01em; }
+  .brand span { color: var(--accent); }
+  .nav-links { display: flex; gap: 22px; font-size: 15px; }
+  .nav-links a { color: var(--muted); }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+  @media (max-width: 720px) { .nav-links { display: none; } }
+
+  .hero {
+    background: radial-gradient(900px 500px at 90% -20%, #2f6fa8 0%, var(--navy-2) 45%, var(--navy) 100%);
+    color: #fff;
+    padding: 84px 0 96px;
+  }
+  .hero .wrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
+  .hero h1 { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.1; letter-spacing: -.02em; }
+  .hero h1 em { font-style: normal; color: var(--accent-2); }
+  .hero p.lead { margin-top: 20px; font-size: clamp(16px, 1.8vw, 19px); color: #c9dcec; max-width: 38em; }
+  .badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
+  .badge {
+    font-size: 13px; color: #dceaf7;
+    border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.08);
+    border-radius: 999px; padding: 7px 14px;
+  }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+  .btn {
+    display: inline-block; padding: 13px 22px; border-radius: 10px;
+    font-weight: 600; font-size: 15px; transition: .15s ease;
+  }
+  .btn-primary { background: var(--accent-2); color: #06263f; }
+  .btn-primary:hover { background: #8dd2ff; text-decoration: none; transform: translateY(-1px); }
+  .btn-ghost { border: 1px solid rgba(255,255,255,.3); color: #fff; }
+  .btn-ghost:hover { background: rgba(255,255,255,.08); text-decoration: none; }
+  .hero-card {
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+  .hero-card h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: #9fc4e2; font-weight: 600; }
+  .hero-card ul { list-style: none; margin-top: 14px; display: grid; gap: 12px; }
+  .hero-card li { display: flex; gap: 10px; font-size: 15px; color: #e6f1fa; }
+  .hero-card .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-2); margin-top: 9px; flex: 0 0 8px; }
+  @media (max-width: 860px) { .hero { padding: 56px 0 64px; } .hero .wrap { grid-template-columns: 1fr; gap: 32px; } }
+
+  section { padding: 72px 0; }
+  section.alt { background: var(--bg); }
+  .kicker { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  h2 { font-size: clamp(24px, 3vw, 34px); letter-spacing: -.02em; margin-top: 10px; }
+  .section-lead { color: var(--muted); margin-top: 12px; max-width: 46em; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; }
+  .card {
+    background: var(--white); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 24px; transition: .18s ease;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(15,40,70,.08); }
+  .card h3 { font-size: 18px; margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: 15px; }
+  .card ul { margin: 14px 0 0 18px; color: var(--muted); font-size: 14.5px; }
+  .card li { margin-top: 6px; }
+  .icon {
+    width: 42px; height: 42px; border-radius: 11px;
+    background: #eaf3fb; color: var(--accent);
+    display: grid; place-items: center; font-size: 20px; font-weight: 700;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 860px) { .grid-3 { grid-template-columns: 1fr; } }
+
+  .case { display: grid; grid-template-columns: 1.05fr 1fr; gap: 32px; align-items: center; margin-top: 40px; }
+  .case.reverse .case-media { order: 2; }
+  .case-media { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); box-shadow: 0 18px 40px rgba(15,40,70,.10); background: #fff; }
+  .case-body h3 { font-size: 22px; }
+  .case-body .tagline { color: var(--accent); font-weight: 600; font-size: 14px; margin-top: 6px; }
+  .case-body p { color: var(--muted); margin-top: 14px; }
+  .case-body ul { margin: 16px 0 0 18px; color: var(--muted); font-size: 15px; }
+  .case-body li { margin-top: 6px; }
+  .case-links { margin-top: 20px; display: flex; gap: 16px; flex-wrap: wrap; font-size: 15px; font-weight: 600; }
+  @media (max-width: 860px) { .case { grid-template-columns: 1fr; gap: 20px; } .case.reverse .case-media { order: 0; } }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 36px; }
+  .step { position: relative; padding-top: 16px; border-top: 2px solid var(--line); }
+  .step b { display: block; color: var(--accent); font-size: 13px; letter-spacing: .08em; }
+  .step h4 { margin-top: 8px; font-size: 16px; }
+  .step p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+
+  .principles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+  .principle { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .principle b { display: block; }
+  .principle span { color: var(--muted); font-size: 14.5px; }
+  @media (max-width: 720px) { .principles { grid-template-columns: 1fr; } }
+
+  .contact {
+    background: radial-gradient(800px 400px at 10% 0%, #2f6fa8 0%, var(--navy-2) 50%, var(--navy) 100%);
+    color: #fff; text-align: center; padding: 72px 0;
+  }
+  .contact h2 { margin-top: 0; }
+  .contact p { color: #c9dcec; margin-top: 14px; }
+  .contact .cta { justify-content: center; }
+  .contact .note { margin-top: 22px; font-size: 13px; color: #8fb0c9; }
+
+  footer { padding: 28px 0; color: var(--muted); font-size: 13px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap nav">
+    <div class="brand">Владислав <span>Блинов</span></div>
+    <nav class="nav-links">
+      <a href="#services">Услуги</a>
+      <a href="#cases">Кейсы</a>
+      <a href="#process">Как работаю</a>
+      <a href="#contact">Контакты</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Парсеры сайтов и <em>Telegram-боты</em> под задачу</h1>
+      <p class="lead">
+        Собираю данные с сайтов в готовые таблицы Excel и делаю ботов, которые принимают
+        заявки и присылают их вам в Telegram. Python, понятные сроки, проверка результата перед сдачей.
+      </p>
+      <div class="badges">
+        <span class="badge">Python 3</span>
+        <span class="badge">Excel / CSV</span>
+        <span class="badge">aiogram 3</span>
+        <span class="badge">SQLite</span>
+      </div>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://t.me/Lama314">Написать в Telegram</a>
+        <a class="btn btn-ghost" href="https://github.com/StalkerVlad13/portfolio">Код на GitHub</a>
+      </div>
+    </div>
+    <aside class="hero-card">
+      <h3>Что получаете</h3>
+      <ul>
+        <li><span class="dot"></span><span>Файл с данными, который открывается без настроек</span></li>
+        <li><span class="dot"></span><span>Короткую инструкцию «как запустить ещё раз»</span></li>
+        <li><span class="dot"></span><span>Проверку выборки вручную — не «на глаз»</span></li>
+        <li><span class="dot"></span><span>Правки в течение 14 дней после сдачи</span></li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<section id="services">
+  <div class="wrap">
+    <div class="kicker">Услуги</div>
+    <h2>Три задачи, которые закрываю целиком</h2>
+    <p class="section-lead">Беру задачу от «нужно собрать данные» до готового файла или работающего бота.</p>
+
+    <div class="grid-3">
+      <article class="card">
+        <div class="icon">⇩</div>
+        <h3>Парсинг сайтов</h3>
+        <p>Каталоги, цены, объявления, контакты. Обход страниц, паузы между запросами.</p>
+        <ul>
+          <li>выгрузка в Excel и CSV</li>
+          <li>фильтры и закреплённая шапка</li>
+          <li>отчёт со сводкой</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="icon">✆</div>
+        <h3>Telegram-боты</h3>
+        <p>Приём заявок по шагам, меню, уведомления владельцу, история обращений.</p>
+        <ul>
+          <li>проверка ввода</li>
+          <li>база заявок</li>
+          <li>команда для просмотра истории</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="icon">≡</div>
+        <h3>Автоматизация Excel</h3>
+        <p>Сводки из нескольких файлов, объединение таблиц, регулярные отчёты.</p>
+        <ul>
+          <li>чистка дублей и форматов</li>
+          <li>пересчёт по расписанию</li>
+          <li>выгрузка в Google Sheets</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="cases" class="alt">
+  <div class="wrap">
+    <div class="kicker">Кейсы</div>
+    <h2>Готовые проекты, а не обещания</h2>
+    <p class="section-lead">
+      Оба проекта лежат в открытом репозитории: можно посмотреть код, запустить и проверить.
+    </p>
+
+    <article class="case">
+      <div class="case-media">
+        <img src="assets/parser-report.jpg" alt="Отчёт парсера: таблица со 100 товарами и сводкой">
+      </div>
+      <div class="case-body">
+        <h3>Парсер каталога → Excel</h3>
+        <div class="tagline">Python · requests · BeautifulSoup · openpyxl</div>
+        <p>
+          Собрал 100 товаров с пяти страниц каталога: название, цена, наличие, рейтинг, ссылка.
+          На выходе — три формата: Excel с фильтрами, CSV для импорта и наглядный HTML-отчёт.
+        </p>
+        <ul>
+          <li>повторные попытки при сетевых сбоях;</li>
+          <li>пауза между запросами, чтобы не нагружать сайт;</li>
+          <li>проверка первых и последних строк вручную.</li>
+        </ul>
+        <div class="case-links">
+          <a href="https://github.com/StalkerVlad13/portfolio/tree/main/parser-demo">Смотреть код →</a>
+          <a href="https://github.com/StalkerVlad13/portfolio/blob/main/parser-demo/README.md">Описание →</a>
+        </div>
+      </div>
+    </article>
+
+    <article class="case reverse">
+      <div class="case-media">
+        <img src="assets/bot-cover.jpg" alt="Telegram-бот для приёма заявок: пример диалога">
+      </div>
+      <div class="case-body">
+        <h3>Telegram-бот для заявок</h3>
+        <div class="tagline">Python · aiogram 3 · SQLite</div>
+        <p>
+          Бот ведёт клиента по трём шагам, проверяет имя и телефон, сохраняет заявку в базу
+          и присылает её владельцу в Telegram.
+        </p>
+        <ul>
+          <li>валидация ввода: мусор и опечатки отсекаются сразу;</li>
+          <li>история заявок командой <code>/zayavki</code>;</li>
+          <li>3 автотеста на валидацию и хранилище.</li>
+        </ul>
+        <div class="case-links">
+          <a href="https://github.com/StalkerVlad13/portfolio/tree/main/telegram-bot">Смотреть код →</a>
+          <a href="https://github.com/StalkerVlad13/portfolio/blob/main/telegram-bot/README.md">Описание →</a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="process">
+  <div class="wrap">
+    <div class="kicker">Как работаю</div>
+    <h2>Четыре шага, без сюрпризов</h2>
+
+    <div class="steps">
+      <div class="step">
+        <b>01</b>
+        <h4>Задача</h4>
+        <p>Ссылка на сайт или описание бота, список полей и куда присылать результат.</p>
+      </div>
+      <div class="step">
+        <b>02</b>
+        <h4>Проверка</h4>
+        <p>Смотрю, что данные доступны, и называю точную цену и срок до начала работы.</p>
+      </div>
+      <div class="step">
+        <b>03</b>
+        <h4>Сборка</h4>
+        <p>Делаю, проверяю выборку вручную, показываю промежуточный результат.</p>
+      </div>
+      <div class="step">
+        <b>04</b>
+        <h4>Сдача</h4>
+        <p>Файлы или бот + инструкция. Правки по задаче — бесплатно 14 дней.</p>
+      </div>
+    </div>
+
+    <div class="principles">
+      <div class="principle">
+        <b>Только открытые данные</b>
+        <span>Без обхода авторизации, капчи и взлома чужих аккаунтов.</span>
+      </div>
+      <div class="principle">
+        <b>Бережное отношение к сайту</b>
+        <span>Паузы между запросами и разумное количество обращений.</span>
+      </div>
+      <div class="principle">
+        <b>Проверка результата</b>
+        <span>Сверяю выборку с источником, а не отдаю «как получилось».</span>
+      </div>
+      <div class="principle">
+        <b>Всё остаётся у вас</b>
+        <span>Код, токены бота и данные — на вашей стороне, не у меня.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="kicker" style="color:#8fc4ef">Контакты</div>
+    <h2>Расскажите задачу — отвечу, реально ли и за сколько</h2>
+    <p>Обычно отвечаю в течение часа. Перед оплатой проверю, что данные доступны.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://t.me/Lama314">Telegram: @Lama314</a>
+      <a class="btn btn-ghost" href="https://github.com/StalkerVlad13">github.com/StalkerVlad13</a>
+    </div>
+    <div class="note">Почта — по запросу в Telegram.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Владислав Блинов</span>
+    <span>Python · парсинг · Telegram-боты</span>
+  </div>
+</footer>
+
+</body>
+</html>
